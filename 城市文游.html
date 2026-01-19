@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>都市终结：变异危机</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 开始页面样式 */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .start-content {
+            background: rgba(15, 15, 35, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            border: 2px solid #ff6b6b;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+        }
+        
+        .start-title {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.7);
+            letter-spacing: 2px;
+        }
+        
+        .start-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #4ecdc4;
+            line-height: 1.6;
+        }
+        
+        .api-input {
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        .api-input label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffd43b;
+            font-weight: bold;
+        }
+        
+        .api-input input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #4ecdc4;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .start-btn, .load-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .start-btn {
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .load-btn {
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .load-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .save-info {
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .deepseek-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        /* 游戏主界面样式 */
+        #game-screen {
+            display: none;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            border: 2px solid #ff4d4d;
+            box-shadow: 0 0 15px rgba(255, 77, 77, 0.5);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #4ecdc4;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .main-content {
+            background: rgba(15, 15, 35, 0.85);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+        
+        .status-panel {
+            background: rgba(15, 15, 35, 0.85);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            height: fit-content;
+        }
+        
+        .panel-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #ff9e6d;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ff9e6d;
+        }
+        
+        .character-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            background: rgba(30, 30, 50, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #4ecdc4;
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-bar {
+            height: 22px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .stat-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+        
+        .stat-combat { background: linear-gradient(90deg, #ff4d4d, #ff8a65); }
+        .stat-stamina { background: linear-gradient(90deg, #4dabf7, #4ecdc4); }
+        .stat-mental { background: linear-gradient(90deg, #7048e8, #9c88ff); }
+        .stat-science { background: linear-gradient(90deg, #ffd43b, #ff9e6d); }
+        .stat-perception { background: linear-gradient(90deg, #74b9ff, #0984e3); }
+        
+        .inventory {
+            margin-top: 15px;
+        }
+        
+        .inventory-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .item {
+            background: rgba(50, 50, 70, 0.7);
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .map-container {
+            position: relative;
+            height: 280px;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #4ecdc4;
+        }
+        
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            height: 100%;
+            gap: 2px;
+            padding: 8px;
+        }
+        
+        .map-cell {
+            background: rgba(25, 25, 45, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .map-cell:hover {
+            transform: scale(1.05);
+            background: rgba(45, 45, 75, 0.9);
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+        
+        .map-cell.active {
+            background: rgba(78, 205, 196, 0.4);
+            border: 2px solid #4ecdc4;
+        }
+        
+        .actions {
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(35, 35, 55, 0.8);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #ff6b6b;
+        }
+        
+        .action-btn:hover {
+            background: rgba(55, 55, 85, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .action-btn:nth-child(2) { border-left-color: #4ecdc4; }
+        .action-btn:nth-child(3) { border-left-color: #ffd43b; }
+        .action-btn:nth-child(4) { border-left-color: #7048e8; }
+        
+        .timer {
+            text-align: center;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #ff6b6b;
+            border: 1px solid #ff4d4d;
+        }
+        
+        .threats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+        }
+        
+        .threat {
+            background: rgba(40, 20, 20, 0.7);
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .threat-icon {
+            font-size: 1.3rem;
+        }
+        
+        .log-container {
+            margin-top: 20px;
+            background: rgba(20, 20, 40, 0.6);
+            border-radius: 8px;
+            padding: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #555;
+        }
+        
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .danger { color: #ff6b6b; }
+        .success { color: #4ecdc4; }
+        .warning { color: #ffd43b; }
+        
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            color: #777;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .footer-btn {
+            background: rgba(35, 35, 55, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .footer-btn:hover {
+            background: rgba(55, 55, 85, 0.9);
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .game-over h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        
+        .restart-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .restart-btn:hover {
+            background: #ff4d4d;
+            transform: scale(1.05);
+        }
+        
+        .hidden { display: none; }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #4ecdc4;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #4ecdc4;
+            z-index: 1001;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* DeepSeek AI 按钮样式 */
+        .ai-action-btn {
+            background: linear-gradient(90deg, #00c6ff, #0072ff) !important;
+            border-left-color: #0072ff !important;
+            color: white !important;
+        }
+        
+        .ai-action-btn:hover {
+            box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开始页面 -->
+    <div id="start-screen">
+        <div class="start-content">
+            <h1 class="start-title">🏙️ 都市终结：变异危机 🧬</h1>
+            <p class="start-subtitle">一场突发的生化事故让整座购物中心变成了死亡陷阱！40名顾客被隔离在变异源头，政府宣布5天后将对整座建筑进行净化打击！</p>
+            
+            <div class="api-input">
+                <label for="api-key">🔑 DeepSeek API 密钥</label>
+                <input type="password" id="api-key" placeholder="sk-deepseek-...">
+                <div class="deepseek-badge">Powered by DeepSeek AI</div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="start-btn" id="new-game-btn">开始新游戏</button>
+                <button class="load-btn" id="load-game-btn">加载存档</button>
+            </div>
+            
+            <div class="save-info">
+                💾 游戏进度自动保存到本地浏览器<br>
+                🔒 API密钥仅在本地使用，不会发送到任何服务器<br>
+                ✨ 使用DeepSeek API可生成更智能的游戏事件
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏主界面 -->
+    <div id="game-screen" class="container">
+        <header>
+            <h1>🏙️ 都市终结：变异危机 🧬</h1>
+            <p class="subtitle">一场突发的生化事故让整座购物中心变成了死亡陷阱！40名顾客被隔离在变异源头，政府宣布5天后将对整座建筑进行净化打击！</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="main-content">
+                <h2 class="panel-title">当前场景</h2>
+                <p id="scene-text">刺耳的警报声中你恢复意识，周围是购物中心混乱的场景。人们四散奔逃，广播中播放着政府的紧急通告。你摸了摸脖子，发现一个金属质感的小装置牢牢贴在皮肤上。远处传来玻璃破碎和尖叫声，黑影在天花板上快速移动...</p>
+                
+                <div class="map-container">
+                    <div class="map-grid">
+                        <div></div>
+                        <div class="map-cell" data-location="roof">🏥<br>屋顶直升机场</div>
+                        <div></div>
+                        
+                        <div class="map-cell" data-location="dining">🍽️<br>餐饮区</div>
+                        <div class="map-cell" data-location="plaza">🛒<br>中央广场</div>
+                        <div class="map-cell active" data-location="boutique">🛍️<br>精品店区</div>
+                        
+                        <div></div>
+                        <div class="map-cell" data-location="entertainment">🎮<br>娱乐中心</div>
+                        <div></div>
+                        
+                        <div class="map-cell" data-location="parking">🚗<br>地下停车场</div>
+                        <div class="map-cell" data-location="security">💻<br>安保中心</div>
+                        <div class="map-cell" data-location="lab">🧪<br>实验室遗址</div>
+                    </div>
+                </div>
+                
+                <h2 class="panel-title">行动选择</h2>
+                <div class="actions">
+                    <button class="action-btn" id="action1">1️⃣ 🔍 搜索周围区域寻找物资 (耗时: 45分钟)</button>
+                    <button class="action-btn" id="action2">2️⃣ 🏃‍♂️ 谨慎移动至药店 (耗时: 1小时)</button>
+                    <button class="action-btn" id="action3">3️⃣ 📻 尝试寻找通讯设备联系外界 (耗时: 30分钟)</button>
+                    <button class="action-btn ai-action-btn" id="action4">4️⃣ 🤖 使用DeepSeek AI生成自定义行动</button>
+                </div>
+                
+                <div class="threats">
+                    <div class="threat">
+                        <span class="threat-icon">🧟‍♂️</span>
+                        <div>感染者<br><small>对声音敏感</small></div>
+                    </div>
+                    <div class="threat">
+                        <span class="threat-icon">🦇</span>
+                        <div>变异蝙蝠<br><small>对光敏感</small></div>
+                    </div>
+                    <div class="threat">
+                        <span class="threat-icon">🐀</span>
+                        <div>突变老鼠<br><small>成群出没</small></div>
+                    </div>
+                </div>
+                
+                <h2 class="panel-title">事件日志</h2>
+                <div class="log-container" id="event-log">
+                    <div class="log-entry">[12:00] 游戏开始！你位于精品店区</div>
+                </div>
+            </div>
+            
+            <div class="status-panel">
+                <h2 class="panel-title">👤 角色状态</h2>
+                
+                <div class="character-info">
+                    <div class="info-item">
+                        <div class="info-label">姓名</div>
+                        <div class="info-value" id="name">林小雨</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">性别/年龄</div>
+                        <div class="info-value">女 / 22岁</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">职业</div>
+                        <div class="info-value">生物实验室技术员</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">当前位置</div>
+                        <div class="info-value" id="location">🛍️ 精品店区</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 12px 0; color: #4ecdc4;">生存属性</h3>
+                <div class="stats-grid">
+                    <div>
+                        <div class="info-label">💪 战斗力: <span id="combat-val">58</span>/100</div>
+                        <div class="stat-bar"><div class="stat-fill stat-combat" id="combat-bar" style="width: 58%"></div></div>
+                    </div>
+                    <div>
+                        <div class="info-label">❤️ 耐力: <span id="stamina-val">76</span>/100</div>
+                        <div class="stat-bar"><div class="stat-fill stat-stamina" id="stamina-bar" style="width: 76%"></div></div>
+                    </div>
+                    <div>
+                        <div class="info-label">🧠 心理素质: <span id="mental-val">83</span>/100</div>
+                        <div class="stat-bar"><div class="stat-fill stat-mental" id="mental-bar" style="width: 83%"></div></div>
+                    </div>
+                    <div>
+                        <div class="info-label">🔬 科学知识: <span id="science-val">81</span>/100</div>
+                        <div class="stat-bar"><div class="stat-fill stat-science" id="science-bar" style="width: 81%"></div></div>
+                    </div>
+                    <div>
+                        <div class="info-label">👁️ 感知能力: <span id="perception-val">64</span>/100</div>
+                        <div class="stat-bar"><div class="stat-fill stat-perception" id="perception-bar" style="width: 64%"></div></div>
+                    </div>
+                </div>
+                
+                <div class="inventory">
+                    <h3 style="margin: 12px 0; color: #ffd43b;">🎒 背包</h3>
+                    <div class="inventory-items" id="inventory-items">
+                        <div class="item">食物 ×<span id="food-count">3</span></div>
+                        <div class="item">水 ×<span id="water-count">1</span></div>
+                        <div class="item" id="tool-item">折叠战术手电</div>
+                    </div>
+                </div>
+                
+                <div class="timer pulse" id="countdown-timer">
+                    ⏳ 距离第一个禁区激活还剩: <strong>7小时 59分钟</strong>
+                </div>
+                
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #555;">
+                    <h3 style="margin-bottom: 8px; color: #ff6b6b;">💀 生存状态</h3>
+                    <div class="info-item" style="margin-bottom: 8px;">
+                        <div class="info-label">💧 水分</div>
+                        <div class="info-value"><span id="hydration-val">92</span>%</div>
+                    </div>
+                    <div class="info-item" style="margin-bottom: 8px;">
+                        <div class="info-label">🍖 饱食度</div>
+                        <div class="info-value"><span id="satiety-val">85</span>%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🦠 感染指数</div>
+                        <div class="info-value"><span id="infection-val">0</span>%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <button class="footer-btn" id="save-game-btn">💾 保存游戏</button>
+            <button class="footer-btn" id="restart-game-btn">🔄 重新开始</button>
+            <span>当前时间：<span id="current-time">2026年1月19日 12:00</span></span>
+        </footer>
+    </div>
+    
+    <!-- 游戏结束界面 -->
+    <div id="game-over-screen" class="game-over hidden">
+        <h2>💀 游戏结束</h2>
+        <p id="game-over-message">你未能在净化打击前找到解药...</p>
+        <button class="restart-btn" id="restart-btn">重新开始</button>
+    </div>
+    
+    <!-- 通知区域 -->
+    <div id="notification" class="notification">游戏已保存！</div>
+
+    <script>
+        // ======================
+        // 游戏状态管理
+        // ======================
+        const gameState = {
+            // 基础信息
+            name: "林小雨",
+            location: "boutique", // boutique, pharmacy, dining, plaza, entertainment, roof, parking, security, lab
+            
+            // 属性
+            stats: {
+                combat: 58,
+                stamina: 76,
+                mental: 83,
+                science: 81,
+                perception: 64
+            },
+            
+            // 资源
+            inventory: {
+                food: 3,
+                water: 1,
+                tools: ["折叠战术手电"]
+            },
+            
+            // 生存状态
+            hydration: 92,
+            satiety: 85,
+            infection: 0,
+            survivalChance: 67,
+            
+            // 时间系统
+            day: 1,
+            hour: 12,
+            minutes: 0,
+            totalMinutes: 0, // 总游戏分钟数（用于5天倒计时）
+            timeUntilZoneLock: 8 * 60, // 分钟（初始 8 小时）
+            zoneLocked: false, // 地下停车场是否已封锁
+            
+            // 游戏状态
+            gameOver: false,
+            foundAntidote: false,
+            antidoteClue: 0, // 0-3 线索收集进度
+            
+            // 位置描述
+            locationNames: {
+                boutique: "精品店区",
+                pharmacy: "药店",
+                dining: "餐饮区",
+                plaza: "中央广场",
+                entertainment: "娱乐中心",
+                roof: "屋顶直升机场",
+                parking: "地下停车场",
+                security: "安保中心",
+                lab: "实验室遗址"
+            },
+            
+            // 位置危险等级
+            locationDangers: {
+                boutique: 2,
+                pharmacy: 3,
+                dining: 4,
+                plaza: 5,
+                entertainment: 3,
+                roof: 2,
+                parking: 5,
+                security: 4,
+                lab: 5
+            }
+        };
+        
+        // API相关
+        let apiKey = "";
+        const SAVE_KEY = "urban_crisis_save";
+        const DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions";
+        
+        // ======================
+        // 工具函数
+        // ======================
+        function logEvent(message, type = "") {
+            const log = document.getElementById("event-log");
+            const entry = document.createElement("div");
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${formatTime(gameState.hour, gameState.minutes)}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function formatTime(hour, minutes) {
+            return `${hour.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        }
+        
+        function updateCurrentTime() {
+            document.getElementById("current-time").textContent = 
+                `2026年1月19日 ${formatTime(gameState.hour, gameState.minutes)}`;
+        }
+        
+        function showNotification(message) {
+            const notification = document.getElementById("notification");
+            notification.textContent = message;
+            notification.classList.add("show");
+            
+            setTimeout(() => {
+                notification.classList.remove("show");
+            }, 3000);
+        }
+        
+        function passTime(minutes) {
+            gameState.minutes += minutes;
+            gameState.totalMinutes += minutes;
+            
+            // 处理小时进位
+            while (gameState.minutes >= 60) {
+                gameState.minutes -= 60;
+                gameState.hour++;
+                if (gameState.hour >= 24) {
+                    gameState.hour = 0;
+                    gameState.day++;
+                }
+            }
+            
+            // 更新倒计时
+            gameState.timeUntilZoneLock -= minutes;
+            if (gameState.timeUntilZoneLock <= 0 && !gameState.zoneLocked) {
+                gameState.zoneLocked = true;
+                logEvent("⚠️ 地下停车场已被封锁！纳米追踪器发出警告...", "danger");
+                document.getElementById("countdown-timer").classList.remove("pulse");
+            }
+            
+            // 资源消耗（每2小时）
+            if (Math.floor(gameState.totalMinutes / 120) > Math.floor((gameState.totalMinutes - minutes) / 120)) {
+                gameState.hydration -= 15;
+                gameState.satiety -= 10;
+                if (gameState.hydration <= 0) {
+                    endGame("脱水而死...");
+                }
+                if (gameState.satiety <= 0) {
+                    endGame("饥饿致死...");
+                }
+            }
+            
+            // 感染增长（在高危区域）
+            const danger = gameState.locationDangers[gameState.location] || 0;
+            if (danger >= 4 && Math.random() < 0.3) {
+                gameState.infection += Math.floor(Math.random() * 3) + 1;
+                if (gameState.infection >= 100) {
+                    endGame("病毒完全爆发，身体崩溃...");
+                }
+            }
+            
+            // 5天倒计时检查
+            if (gameState.totalMinutes >= 5 * 24 * 60) {
+                if (gameState.foundAntidote) {
+                    winGame();
+                } else {
+                    endGame("净化打击启动！整座建筑被夷为平地...");
+                }
+            }
+            
+            updateUI();
+            updateCurrentTime();
+            saveGame(); // 自动保存
+        }
+        
+        function updateUI() {
+            // 更新属性
+            document.getElementById("combat-val").textContent = gameState.stats.combat;
+            document.getElementById("combat-bar").style.width = gameState.stats.combat + "%";
+            
+            document.getElementById("stamina-val").textContent = gameState.stats.stamina;
+            document.getElementById("stamina-bar").style.width = gameState.stats.stamina + "%";
+            
+            document.getElementById("mental-val").textContent = gameState.stats.mental;
+            document.getElementById("mental-bar").style.width = gameState.stats.mental + "%";
+            
+            document.getElementById("science-val").textContent = gameState.stats.science;
+            document.getElementById("science-bar").style.width = gameState.stats.science + "%";
+            
+            document.getElementById("perception-val").textContent = gameState.stats.perception;
+            document.getElementById("perception-bar").style.width = gameState.stats.perception + "%";
+            
+            // 更新资源
+            document.getElementById("food-count").textContent = gameState.inventory.food;
+            document.getElementById("water-count").textContent = gameState.inventory.water;
+            
+            // 更新生存状态
+            document.getElementById("hydration-val").textContent = gameState.hydration;
+            document.getElementById("satiety-val").textContent = gameState.satiety;
+            document.getElementById("infection-val").textContent = gameState.infection;
+            
+            // 更新位置
+            document.getElementById("location").textContent = 
+                `${getEmojiForLocation(gameState.location)} ${gameState.locationNames[gameState.location]}`;
+            
+            // 更新地图高亮
+            document.querySelectorAll(".map-cell").forEach(cell => {
+                cell.classList.remove("active");
+            });
+            document.querySelector(`.map-cell[data-location="${gameState.location}"]`).classList.add("active");
+            
+            // 更新倒计时
+            if (!gameState.zoneLocked) {
+                const hours = Math.floor(gameState.timeUntilZoneLock / 60);
+                const mins = gameState.timeUntilZoneLock % 60;
+                document.querySelector("#countdown-timer strong").textContent = 
+                    `${hours}小时 ${mins}分钟`;
+            } else {
+                document.getElementById("countdown-timer").innerHTML = 
+                    "⚠️ 地下停车场已封锁！";
+            }
+        }
+        
+        function getEmojiForLocation(loc) {
+            const emojis = {
+                boutique: "🛍️",
+                pharmacy: "💊",
+                dining: "🍽️",
+                plaza: "🛒",
+                entertainment: "🎮",
+                roof: "🏥",
+                parking: "🚗",
+                security: "💻",
+                lab: "🧪"
+            };
+            return emojis[loc] || "📍";
+        }
+        
+        function endGame(reason) {
+            gameState.gameOver = true;
+            document.getElementById("game-over-message").textContent = reason;
+            document.getElementById("game-over-screen").classList.remove("hidden");
+        }
+        
+        function winGame() {
+            gameState.gameOver = true;
+            document.getElementById("game-over-message").textContent = 
+                "你成功合成了解药！在净化打击前最后一刻，直升机将你救出。你是唯一的幸存者！";
+            document.getElementById("game-over-screen").classList.remove("hidden");
+        }
+        
+        // ======================
+        // DeepSeek API 功能
+        // ======================
+        async function callDeepSeekAPI(prompt) {
+            if (!apiKey) {
+                logEvent("❌ 未提供DeepSeek API密钥，请在开始页面输入", "danger");
+                return null;
+            }
+            
+            try {
+                logEvent("🤖 正在调用DeepSeek AI生成行动结果...", "warning");
+                
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            {
+                                role: "system",
+                                content: "你是一个末日生存游戏的AI事件生成器。根据玩家角色、当前环境和行动描述，生成一个符合逻辑且有趣的事件结果。结果应包含具体细节、可能获得的物品、属性变化以及后续影响。保持中文输出，字数控制在100字以内。"
+                            },
+                            {
+                                role: "user",
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 150
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("DeepSeek API错误:", errorText);
+                    logEvent(`❌ DeepSeek API请求失败: ${response.status}`, "danger");
+                    return null;
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content.trim();
+                logEvent(`✅ AI生成事件: ${aiResponse}`, "success");
+                return aiResponse;
+            } catch (error) {
+                console.error("DeepSeek API调用错误:", error);
+                logEvent("❌ DeepSeek API调用失败，请检查网络或API密钥", "danger");
+                return null;
+            }
+        }
+        
+        // ======================
+        // 保存/加载功能
+        // ======================
+        function saveGame() {
+            try {
+                const saveData = {
+                    gameState: JSON.parse(JSON.stringify(gameState)),
+                    timestamp: new Date().toISOString(),
+                    version: "1.1" // 更新版本号以区分DeepSeek支持
+                };
+                localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+                showNotification("游戏已自动保存！");
+            } catch (e) {
+                console.error("保存失败:", e);
+                showNotification("保存失败，请检查浏览器设置");
+            }
+        }
+        
+        function loadGame() {
+            try {
+                const saved = localStorage.getItem(SAVE_KEY);
+                if (!saved) {
+                    showNotification("没有找到存档");
+                    return false;
+                }
+                
+                const saveData = JSON.parse(saved);
+                // 兼容旧版本
+                if (saveData.version !== "1.1" && saveData.version !== "1.0") {
+                    showNotification("存档版本不兼容");
+                    return false;
+                }
+                
+                // 恢复游戏状态
+                Object.assign(gameState, saveData.gameState);
+                updateUI();
+                updateCurrentTime();
+                
+                // 重建日志
+                document.getElementById("event-log").innerHTML = "";
+                logEvent("游戏加载成功！");
+                
+                showNotification("游戏已加载！");
+                return true;
+            } catch (e) {
+                console.error("加载失败:", e);
+                showNotification("加载失败");
+                return false;
+            }
+        }
+        
+        // ======================
+        // 行动处理
+        // ======================
+        function searchArea() {
+            if (gameState.gameOver) return;
+            
+            logEvent("开始搜索精品店区...");
+            passTime(45);
+            
+            // 随机获得物资
+            const rand = Math.random();
+            if (rand < 0.4) {
+                gameState.inventory.water += 1;
+                logEvent("✅ 找到一瓶水！", "success");
+            } else if (rand < 0.7) {
+                gameState.inventory.food += 1;
+                logEvent("✅ 找到一份压缩饼干！", "success");
+            } else if (rand < 0.85) {
+                if (!gameState.inventory.tools.includes("防割手套")) {
+                    gameState.inventory.tools.push("防割手套");
+                    logEvent("✅ 找到一副防割手套！战斗力+5", "success");
+                    gameState.stats.combat = Math.min(100, gameState.stats.combat + 5);
+                }
+            } else {
+                logEvent("❌ 什么也没找到");
+            }
+            
+            // 可能遭遇威胁
+            if (Math.random() > 0.7) {
+                const threats = ["突变老鼠", "感染者", "故障机器人"];
+                const threat = threats[Math.floor(Math.random() * threats.length)];
+                logEvent(`⚠️ 遭遇${threat}！`, "danger");
+                
+                if (threat === "突变老鼠") {
+                    if (gameState.stats.combat < 60) {
+                        gameState.stats.mental -= 5;
+                        logEvent("心理素质下降", "danger");
+                    } else {
+                        logEvent("成功驱赶鼠群", "success");
+                    }
+                } else if (threat === "感染者") {
+                    if (gameState.stats.combat > 70) {
+                        logEvent("成功击退感染者", "success");
+                        gameState.stats.combat += 2;
+                    } else {
+                        gameState.stats.mental -= 10;
+                        gameState.infection += 5;
+                        logEvent("受伤！感染指数上升", "danger");
+                    }
+                }
+            }
+            
+            updateUI();
+        }
+        
+        function moveToPharmacy() {
+            if (gameState.gameOver) return;
+            
+            logEvent("谨慎移动至药店...");
+            passTime(60);
+            
+            // 到达药店
+            gameState.location = "pharmacy";
+            logEvent("到达药店。医疗物资丰富，但需小心感染者。");
+            
+            // 可能发现线索
+            if (gameState.antidoteClue < 3 && Math.random() > 0.6) {
+                gameState.antidoteClue++;
+                logEvent(`🔍 发现实验室线索！(${gameState.antidoteClue}/3)`, "success");
+            }
+            
+            // 可能获得医疗物资
+            if (Math.random() > 0.5) {
+                if (!gameState.inventory.tools.includes("抗生素")) {
+                    gameState.inventory.tools.push("抗生素");
+                    logEvent("✅ 找到抗生素！可降低感染指数", "success");
+                }
+            }
+            
+            updateUI();
+        }
+        
+        function findComms() {
+            if (gameState.gameOver) return;
+            
+            logEvent("尝试寻找通讯设备...");
+            passTime(30);
+            
+            // 成功率取决于科学知识
+            const success = Math.random() < (gameState.stats.science / 100);
+            
+            if (success) {
+                logEvent("📡 找到对讲机！收到断断续续的信号：'...解药在实验室...需要三份样本...'", "success");
+                if (gameState.antidoteClue < 1) {
+                    gameState.antidoteClue = 1;
+                    logEvent("获得第一条线索！", "success");
+                }
+            } else {
+                logEvent("❌ 电子商店已被洗劫一空", "danger");
+                gameState.stats.mental -= 5;
+            }
+            
+            updateUI();
+        }
+        
+        async function useDeepSeekAI() {
+            if (gameState.gameOver) return;
+            
+            // 构建提示词
+            const characterInfo = `角色: ${gameState.name}, 职业: 生物实验室技术员, 位置: ${gameState.locationNames[gameState.location]}`;
+            const statsInfo = `属性: 战斗力${gameState.stats.combat}, 耐力${gameState.stats.stamina}, 心理${gameState.stats.mental}, 科学${gameState.stats.science}, 感知${gameState.stats.perception}`;
+            const inventoryInfo = `背包: 食物×${gameState.inventory.food}, 水×${gameState.inventory.water}, 工具: ${gameState.inventory.tools.join(", ")}`;
+            const statusInfo = `状态: 水分${gameState.hydration}%, 饱食度${gameState.satiety}%, 感染指数${gameState.infection}%`;
+            
+            const prompt = `末日生存游戏场景:
+${characterInfo}
+${statsInfo}
+${inventoryInfo}
+${statusInfo}
+
+请生成一个符合当前情境的随机事件，包括:
+1. 事件描述（具体发生了什么）
+2. 可能获得的物品或线索
+3. 对角色属性的影响
+4. 后续行动建议
+
+
